@@ -1,0 +1,96 @@
+version: 2
+
+models:
+  - name: mart_daily_traffic
+    description: >
+      One row per session_date. Users, sessions, engaged sessions and
+      engagement rate, page views, purchasing sessions, orders, and
+      deduplicated vs naive revenue. Public obfuscated sample only.
+    columns:
+      - name: session_date
+        description: Date of each session's first event; mart grain.
+        tests: [unique, not_null]
+      - name: users
+        description: Distinct user_pseudo_id with a session starting this date.
+      - name: sessions
+        description: Sessions starting this date.
+      - name: engaged_sessions
+        description: Sessions with session_engaged = 1 on any event.
+      - name: engagement_rate
+        description: engaged_sessions / sessions.
+      - name: page_views
+        description: Total page_view events across the day's sessions.
+      - name: purchasing_sessions
+        description: Sessions containing at least one purchase event.
+      - name: purchase_events
+        description: Purchase events including duplicate transactions.
+      - name: orders
+        description: Distinct non-null transaction_ids, counted once at their first purchase event.
+      - name: deduped_revenue
+        description: Revenue deduplicated by transaction_id (first purchase event per transaction).
+      - name: naive_revenue
+        description: Revenue summed over all purchase events; overstates by the duplicate amount.
+
+  - name: mart_ecommerce_funnel
+    description: >
+      One-row session-level ordered funnel over the full sample range:
+      view_item -> add_to_cart -> begin_checkout -> purchase. A step counts
+      only at or after the previous step in the same session. Gap columns
+      quantify sessions reaching checkout/purchase without a prior
+      add_to_cart, an internal inconsistency of the obfuscated sample.
+    columns:
+      - name: sessions_total
+        description: All sessions in the sample range.
+        tests: [not_null]
+      - name: view_item_sessions
+        description: Sessions with a view_item event.
+      - name: add_to_cart_sessions
+        description: Sessions with add_to_cart at or after their first view_item.
+      - name: begin_checkout_sessions
+        description: Sessions with begin_checkout at or after their ordered add_to_cart.
+      - name: purchase_sessions
+        description: Sessions completing the full ordered funnel through purchase.
+      - name: view_to_cart_rate
+        description: add_to_cart_sessions / view_item_sessions.
+      - name: cart_to_checkout_rate
+        description: begin_checkout_sessions / add_to_cart_sessions.
+      - name: checkout_to_purchase_rate
+        description: purchase_sessions / begin_checkout_sessions.
+      - name: view_to_purchase_rate
+        description: purchase_sessions / view_item_sessions.
+      - name: checkout_without_prior_add_to_cart_sessions
+        description: Sessions reaching begin_checkout with no earlier add_to_cart; sample inconsistency, reported not hidden.
+      - name: purchase_without_prior_add_to_cart_sessions
+        description: Sessions reaching purchase with no earlier add_to_cart.
+      - name: purchase_without_prior_checkout_sessions
+        description: Sessions reaching purchase with no earlier begin_checkout.
+
+  - name: mart_revenue_by_source
+    description: >
+      One row per session source/medium (first non-null attribution param in
+      the session). '(not set)' had no attribution param; '<Other>' and
+      '(data deleted)' are obfuscation placeholders kept as explicit
+      buckets. Revenue is deduplicated by transaction_id.
+    columns:
+      - name: session_source
+        description: Session source; part of the mart grain.
+        tests: [not_null]
+      - name: session_medium
+        description: Session medium; part of the mart grain.
+        tests: [not_null]
+      - name: sessions
+        description: Sessions attributed to this source/medium.
+      - name: users
+        description: Distinct users with sessions in this bucket.
+      - name: purchasing_sessions
+        description: Sessions containing at least one purchase event.
+      - name: purchase_conversion_rate
+        description: purchasing_sessions / sessions.
+      - name: orders
+        description: Distinct non-null transaction_ids attributed to this bucket.
+      - name: deduped_revenue
+        description: Revenue deduplicated by transaction_id.
+      - name: naive_revenue
+        description: Revenue over all purchase events including duplicates.
+      - name: deduped_revenue_per_session
+        description: deduped_revenue / sessions.

@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: catalog__llm_index
+    description: >
+      LLM-readable BigQuery catalog generated from INFORMATION_SCHEMA;
+      descriptions persisted from dbt. One row per column of
+      int_ga4__sessions and the three marts, current by construction.
+    columns:
+      - name: table_name
+        description: Final table or view name.
+      - name: table_type
+        description: BigQuery table type (BASE TABLE or VIEW).
+      - name: table_description
+        description: Table description persisted from dbt schema YAML.
+      - name: column_name
+        description: Column name.
+      - name: ordinal_position
+        description: Column position within the table.
+      - name: data_type
+        description: BigQuery data type.
+      - name: is_nullable
+        description: YES/NO nullability from INFORMATION_SCHEMA.
+      - name: column_description
+        description: Column description persisted from dbt schema YAML.
+      - name: policy_tags
+        description: Real column policy tags from COLUMN_FIELD_PATHS; empty until a taxonomy is applied. Never faked.

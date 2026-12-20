@@ -1,0 +1,7 @@
+target/
+logs/
+dbt_packages/
+profiles.yml
+.venv/
+venv/
+__pycache__/

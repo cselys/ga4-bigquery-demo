@@ -1,0 +1,81 @@
+version: 2
+
+models:
+  - name: int_ga4__sessions
+    description: >
+      One row per GA4 session (user_pseudo_id + ga_session_id) from Google's
+      public obfuscated GA4 BigQuery sample, 2020-11-01 to 2021-01-31.
+      Session source/medium/campaign is the first non-null attribution param
+      in the session by event timestamp, '(not set)' when no event carries
+      one (30.5% of sessions on 2020-11-01). First-touch traffic_source is a
+      separate user-acquisition dimension and is never substituted for
+      missing session source. Revenue is deduplicated by transaction_id.
+    columns:
+      - name: user_pseudo_id
+        description: GA4 pseudonymous user identifier; part of the session grain.
+        tests: [not_null]
+      - name: ga_session_id
+        description: GA4 session identifier from event_params; part of the session grain.
+        tests: [not_null]
+      - name: session_date
+        description: Date of the session's first event; daily traffic grain.
+        tests: [not_null]
+      - name: session_start_at
+        description: Timestamp of the session's first event.
+      - name: session_end_at
+        description: Timestamp of the session's last event.
+      - name: event_count
+        description: Number of events in the session.
+      - name: page_view_count
+        description: Number of page_view events in the session.
+      - name: is_engaged
+        description: True when any event in the session has session_engaged = 1 (mixed string/int param coalesced in staging).
+      - name: session_source
+        description: First non-null source param in the session by timestamp; '(not set)' when absent. '<Other>' and '(data deleted)' are obfuscation placeholders.
+        tests: [not_null]
+      - name: session_medium
+        description: First non-null medium param in the session by timestamp; '(not set)' when absent.
+        tests: [not_null]
+      - name: session_campaign
+        description: First non-null campaign param in the session by timestamp; '(not set)' when absent.
+        tests: [not_null]
+      - name: first_touch_source
+        description: User-scoped first-touch acquisition source from traffic_source; not session source.
+      - name: first_touch_medium
+        description: User-scoped first-touch acquisition medium from traffic_source.
+      - name: first_touch_campaign
+        description: User-scoped first-touch campaign name from traffic_source.
+      - name: device_category
+        description: Device category (e.g. desktop, mobile) from the session's first event.
+      - name: device_os
+        description: Operating system from the session's first event.
+      - name: geo_country
+        description: Country from the session's first event.
+      - name: landing_page
+        description: First non-null page_location in the session.
+      - name: first_view_item_at
+        description: Timestamp of the session's first view_item event; null when none.
+      - name: first_add_to_cart_at
+        description: Timestamp of the session's first add_to_cart event; null when none.
+      - name: first_begin_checkout_at
+        description: Timestamp of the session's first begin_checkout event; null when none.
+      - name: first_purchase_at
+        description: Timestamp of the session's first purchase event; null when none.
+      - name: purchase_events
+        description: Count of purchase events in the session, including duplicates.
+      - name: purchase_events_null_transaction
+        description: Purchase events with a null transaction_id (excluded from orders).
+      - name: naive_revenue
+        description: Sum of purchase_revenue over all purchase events; overstates revenue when transactions repeat. Kept to quantify the dedupe trap.
+      - name: has_view_item
+        description: True when the session contains a view_item event.
+      - name: has_add_to_cart
+        description: True when the session contains an add_to_cart event.
+      - name: has_begin_checkout
+        description: True when the session contains a begin_checkout event.
+      - name: has_purchase
+        description: True when the session contains a purchase event.
+      - name: orders
+        description: Distinct non-null transaction_ids whose first purchase event falls in this session.
+      - name: deduped_revenue
+        description: Revenue counting each transaction once (first purchase event per transaction_id by timestamp), attributed to that event's session.

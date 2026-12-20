@@ -1,0 +1,26 @@
+name: ga4_bigquery_demo
+version: 1.0.0
+config-version: 2
+
+profile: ga4_bigquery_demo
+
+model-paths: ["models"]
+test-paths: ["tests"]
+target-path: target
+clean-targets:
+  - target
+  - dbt_packages
+
+models:
+  ga4_bigquery_demo:
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
+    catalog:
+      +materialized: view

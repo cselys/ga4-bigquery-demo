@@ -1,0 +1,17 @@
+# Copy to profiles.yml (gitignored) or ~/.dbt/profiles.yml and replace the
+# project placeholder. Auth uses Application Default Credentials:
+#   gcloud auth application-default login
+ga4_bigquery_demo:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: YOUR_GCP_PROJECT
+      dataset: ga4_demo
+      location: US
+      threads: 4
+      # Cost guardrail: refuse any single query that would bill more than
+      # 5 GiB. The session model scans about 1.9 GB; raise deliberately
+      # if a future model legitimately needs more.
+      maximum_bytes_billed: 5368709120
